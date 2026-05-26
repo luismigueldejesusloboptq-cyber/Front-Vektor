@@ -1,0 +1,370 @@
+/* =========================
+   ESTRUTURA PRINCIPAL
+========================= */
+.dashboard-page {
+  min-height: 100vh;
+  background: #050505;
+  color: white;
+  padding: 40px;
+}
+
+/* =========================
+   CORES GERAIS
+========================= */
+.positive {
+  color: #10b981 !important; /* Verde Esmeralda */
+}
+
+.negative {
+  color: #ef4444 !important; /* Vermelho */
+}
+
+/* =========================
+   TOPBAR
+========================= */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.topbar h1 {
+  font-size: 42px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.topbar p {
+  opacity: 0.7;
+}
+
+.new-btn {
+  background: #7c3aed;
+  border: none;
+  color: white;
+  padding: 14px 24px;
+  border-radius: 14px;
+  font-weight: 600;
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.new-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+/* =========================
+   HERO / WELCOME CARD
+========================= */
+.welcome-card {
+  background: linear-gradient(135deg, #111, #191919);
+  border: 1px solid #232323;
+  border-radius: 28px;
+  padding: 50px;
+  margin-bottom: 40px;
+}
+
+.badge {
+  display: inline-block;
+  background: #7c3aed22;
+  color: #a78bfa;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.welcome-text h2 {
+  font-size: 40px;
+  margin-bottom: 20px;
+}
+
+.welcome-text p {
+  max-width: 700px;
+  line-height: 1.8;
+  opacity: 0.75;
+  margin-bottom: 30px;
+}
+
+.welcome-text button {
+  background: white;
+  color: black;
+  border: none;
+  padding: 14px 24px;
+  border-radius: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.welcome-text button:hover {
+  opacity: 0.8;
+}
+
+/* =========================
+   CARDS GRID (Resumo Financeiro)
+========================= */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.info-card {
+  background: #101010;
+  border: 1px solid #202020;
+  border-radius: 24px;
+  padding: 30px;
+  transition: 0.3s;
+}
+
+.info-card:hover {
+  transform: translateY(-4px);
+  border-color: #7c3aed;
+}
+
+.info-card span {
+  opacity: 0.6;
+}
+
+.info-card h3 {
+  font-size: 32px;
+  margin-top: 15px;
+}
+
+/* =========================
+   SEÇÃO DE GRÁFICOS
+========================= */
+.charts-section {
+  margin-top: 40px;
+  width: 100%;
+}
+
+.btn-graficos {
+  background: linear-gradient(135deg, #7c3aed, #5b21b6);
+  border: 1px solid #8b5cf6;
+  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.25);
+  margin-bottom: 25px;
+}
+
+.btn-graficos:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.extra-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.chart-card,
+.charts-container {
+  background: linear-gradient(145deg, #101010, #181818);
+  border: 1px solid #232323;
+  border-radius: 22px;
+  padding: 22px;
+  transition: 0.3s;
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+}
+
+.chart-card:hover,
+.charts-container:hover {
+  transform: translateY(-4px);
+  border-color: #7c3aed;
+  box-shadow: 0 8px 30px rgba(124, 58, 237, 0.18);
+}
+
+.chart-card h2,
+.charts-container h2 {
+  font-size: 18px;
+  margin-bottom: 20px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.chart-box {
+  position: relative;
+  width: 100%;
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+.chart-box canvas {
+  width: 100% !important;
+  max-height: 260px !important;
+}
+
+/* =========================
+   GRID INFERIOR (Movimentações e Insights)
+========================= */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 25px;
+  margin-top: 40px;
+}
+
+.dashboard-card {
+  background: #111111;
+  border: 1px solid #222222;
+  border-radius: 24px;
+  padding: 30px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.card-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.card-header button {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.card-header button:hover {
+  background: #2a2a2a;
+  border-color: #555;
+}
+
+/* LISTA DE MOVIMENTAÇÕES */
+.movements-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.movement-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #161616;
+  border: 1px solid #232323;
+  padding: 16px 20px;
+  border-radius: 16px;
+  transition: 0.3s;
+}
+
+.movement-item:hover {
+  border-color: #3a3a3a;
+  transform: translateX(4px);
+}
+
+.movement-item strong {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.movement-description, 
+.movement-date {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.6;
+  line-height: 1.4;
+}
+
+.movement-item .value {
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.empty-mini {
+  text-align: center;
+  opacity: 0.5;
+  padding: 20px;
+}
+
+/* LISTA DE INSIGHTS */
+.insights-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.insight-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  background: #161616;
+  border: 1px solid #232323;
+  padding: 16px 20px;
+  border-radius: 16px;
+}
+
+.insight-item span {
+  font-size: 22px;
+}
+
+.insight-item p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+/* =========================
+   MEDIA QUERIES (Responsividade)
+========================= */
+@media (max-width: 1200px) {
+  .extra-charts {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 992px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr; /* Empilha no tablet e celular */
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-page {
+    padding: 20px;
+  }
+
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .welcome-text h2 {
+    font-size: 28px;
+  }
+
+  .welcome-card {
+    padding: 30px;
+  }
+
+  .extra-charts {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-card,
+  .charts-container {
+    min-height: 300px;
+  }
+}

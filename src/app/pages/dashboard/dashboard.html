@@ -1,0 +1,212 @@
+<div class="dashboard-page">
+  @if (loading) {
+    <div class="loading-state">
+      <div class="loader"></div>
+
+      <p>Carregando dashboard...</p>
+    </div>
+
+  } @else {
+    <!-- TOPO -->
+
+    <div class="topbar">
+      <div>
+        <h1>Dashboard</h1>
+
+        <p>Gerencie sua vida financeira de forma inteligente.</p>
+      </div>
+
+      <button class="new-btn" routerLink="/financeiro">+ Nova movimentação</button>
+    </div>
+
+    <!-- HERO -->
+
+    <div class="welcome-card">
+      <div class="welcome-text">
+        <span class="badge"> Bem-vindo ao Vektor </span>
+
+        <h2>Seu painel financeiro inteligente</h2>
+
+        <p>
+          Acompanhe receitas, despesas, metas financeiras e receba insights inteligentes em tempo
+          real.
+        </p>
+
+        <button routerLink="/financeiro">Gerenciar finanças</button>
+      </div>
+    </div>
+
+    <!-- CARDS -->
+
+    <div class="cards-grid">
+      <div class="info-card">
+        <span> Saldo Total </span>
+
+        <h3 [ngClass]="(dashboard?.saldoTotal ?? 0) >= 0 ? 'positive' : 'negative'">
+          {{ dashboard?.saldoTotal ?? 0 | currency: 'BRL' : 'symbol' : '1.2-2' }}
+        </h3>
+      </div>
+
+      <div class="info-card">
+        <span> Receitas do mês </span>
+
+        <h3 class="positive">
+          {{ dashboard?.receitasMes ?? 0 | currency: 'BRL' : 'symbol' : '1.2-2' }}
+        </h3>
+      </div>
+
+      <div class="info-card">
+        <span> Despesas do mês </span>
+
+        <h3 class="negative">
+          {{ dashboard?.despesasMes ?? 0 | currency: 'BRL' : 'symbol' : '1.2-2' }}
+        </h3>
+      </div>
+
+      <div class="info-card">
+        <span> Média financeira </span>
+
+        <h3>
+          {{ dashboard?.mediaMensal ?? 0 | currency: 'BRL' : 'symbol' : '1.2-2' }}
+        </h3>
+      </div>
+    </div>
+
+    <!-- BOTÃO DOS GRÁFICOS -->
+
+    <div class="charts-section">
+      <button class="new-btn btn-graficos" (click)="toggleGraficos()">
+        {{ mostrarGraficos ? 'Ocultar gráficos' : '📊 Ver gráficos' }}
+      </button>
+
+      @if (mostrarGraficos) {
+        <!-- GRID GRÁFICOS -->
+
+        <div class="extra-charts">
+          <!-- DONUT -->
+
+          <div class="charts-container">
+            <h2>Receitas x Despesas do Mês</h2>
+
+            <div class="chart-box">
+              <canvas id="graficoReceitasDespesas"></canvas>
+            </div>
+          </div>
+
+          <!-- LINHA -->
+
+          <div class="chart-card">
+            <h2>📈 Evolução Financeira</h2>
+
+            <div class="chart-box">
+              <canvas id="graficoLinha"></canvas>
+            </div>
+          </div>
+
+          <!-- PIZZA -->
+
+          <div class="chart-card">
+            <h2>🥧 Gastos por Categoria</h2>
+
+            <div class="chart-box">
+              <canvas id="graficoPizza"></canvas>
+            </div>
+          </div>
+
+          <!-- BARRAS -->
+
+          <div class="chart-card">
+            <h2>📊 Últimos 6 Meses</h2>
+
+            <div class="chart-box">
+              <canvas id="graficoBarra"></canvas>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- GRID INFERIOR -->
+
+    <div class="dashboard-grid">
+      <!-- MOVIMENTAÇÕES -->
+
+      <div class="dashboard-card">
+        <div class="card-header">
+          <h2>Últimas movimentações</h2>
+
+          <button routerLink="/financeiro">Ver todas</button>
+        </div>
+
+        @if (dashboard?.ultimasMovimentacoes?.length > 0) {
+          <div class="movements-list">
+            @for (item of dashboard.ultimasMovimentacoes; track $index) {
+              <div class="movement-item">
+                <div>
+                  <strong>
+                    {{ item.titulo }}
+                  </strong>
+
+                  <p class="movement-description">
+                    {{ item.descricao }}
+                  </p>
+
+                  <p class="movement-date">
+                    {{ item.data | date: 'dd/MM/yyyy' }}
+                  </p>
+                </div>
+
+                <div [class]="item.tipo === 'RECEITA' ? 'value positive' : 'value negative'">
+                  {{ item.tipo === 'RECEITA' ? '+' : '-' }}
+
+                  {{ item.valor | currency: 'BRL' : 'symbol' : '1.2-2' }}
+                </div>
+              </div>
+            }
+          </div>
+
+        } @else {
+          <div class="empty-mini">
+            <p>Nenhuma movimentação encontrada.</p>
+          </div>
+        }
+      </div>
+
+      <!-- INSIGHTS -->
+
+      <div class="dashboard-card">
+        <div class="card-header">
+          <h2>Insights Inteligentes</h2>
+        </div>
+
+        <div class="insights-list">
+          <div class="insight-item">
+            <span> 📈 </span>
+
+            <p>Suas receitas estão equilibradas este mês.</p>
+          </div>
+
+          <div class="insight-item">
+            <span> 💡 </span>
+
+            <p>Reduzir despesas em lazer pode aumentar seu saldo mensal.</p>
+          </div>
+
+          <div class="insight-item">
+            <span>
+              <div class="I.A-icon">
+                <img src="/vektor-frontend/public/assistente-de-ia.png" alt="I.A" class="I.A-iocn" />
+              </div>
+            </span>
+
+            <p>Em breve: IA financeira integrada com Grok.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- IA FINANCEIRA -->
+
+<app-ai-chat></app-ai-chat>

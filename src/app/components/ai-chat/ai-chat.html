@@ -1,0 +1,46 @@
+<!-- BOTÃO FLUTUANTE -->
+
+<div class="ai-button" (click)="toggleChat()">
+  <div class="I.A-icon">
+    <img src="assistente-de-ia.png" alt="I.A" class="ia-icon-img" />
+  </div>
+</div>
+
+<!-- CHAT -->
+
+@if (aberto) {
+  <div class="chat-container">
+    <div class="chat-header">
+      <div>
+        <strong> Vektor AI </strong>
+
+        <p>Assistente Financeira</p>
+      </div>
+
+      <button (click)="toggleChat()">✕</button>
+    </div>
+
+    <div class="chat-messages">
+      @for (msg of mensagens; track msg) {
+        <div class="message" [class.user]="msg.autor === 'user'">
+          {{ msg.texto }}
+        </div>
+      }
+
+      @if (carregando) {
+        <div class="message ia">Digitando...</div>
+      }
+    </div>
+
+    <div class="chat-input">
+      <input
+        type="text"
+        [(ngModel)]="mensagem"
+        placeholder="Pergunte algo..."
+        (keyup.enter)="enviarMensagem()"
+      />
+
+      <button (click)="enviarMensagem()">➤</button>
+    </div>
+  </div>
+}

@@ -1,0 +1,128 @@
+<div class="register-page">
+
+  <div class="visual-section">
+    <div class="glow-bg-1"></div>
+    <div class="glow-bg-2"></div>
+
+    <div class="visual-content">
+      <span class="tag-premium">🔒 Segurança de Nível Bancário</span>
+      <h2>Comece sua jornada rumo à liberdade financeira.</h2>
+      <p>Crie sua conta em menos de 2 minutos e junte-se à plataforma que automatiza seu planejamento com criptografia de ponta a ponta.</p>
+
+      <div class="mockup-card animated-float">
+        <div class="mockup-header">
+          <div class="mockup-user">
+            <div class="security-shield">🛡️</div>
+            <div>
+              <h5>Vektor Vault</h5>
+              <span>Proteção e Sincronização</span>
+            </div>
+          </div>
+          <span class="mockup-badge success-glow">Ativo</span>
+        </div>
+        
+        <p class="mockup-text">
+          Seus dados bancários e investimentos são monitorados em modo de leitura criptografada <strong>AES-256</strong>.
+        </p>
+
+        <div class="mockup-status-wrapper">
+          <div class="status-item">
+            <span class="pulse-dot"></span>
+            <span class="status-text">Criptografia de ponta a ponta ligada</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="form-section">
+    <div class="form-wrapper">
+      
+      <div class="brand-header">
+        <div class="logo-placeholder">
+          <span class="logo-dot"></span>
+          <h2>Vektor</h2>
+        </div>
+        <h1>Criar sua conta</h1>
+        <p>Preencha os dados abaixo para começar.</p>
+      </div>
+
+      <form (ngSubmit)="onRegister()" class="auth-form">
+        
+        <div class="input-group">
+          <label>Nome completo</label>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              placeholder="Seu nome"
+              [(ngModel)]="nome"
+              name="nome"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>E-mail institucional ou pessoal</label>
+          <div class="input-wrapper">
+            <input
+              type="email"
+              placeholder="exemplo@vektor.com"
+              [(ngModel)]="email"
+              name="email"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Senha de acesso</label>
+          <div class="input-wrapper">
+            <input
+              type="password"
+              placeholder="••••••••"
+              [(ngModel)]="senha"
+              name="senha"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label>Confirmar senha</label>
+          <div class="input-wrapper">
+            <input
+              type="password"
+              placeholder="••••••••"
+              [(ngModel)]="confirmSenha"
+              name="confirmSenha"
+              required
+            >
+          </div>
+        </div>
+
+        @if (erro) {
+          <div class="error-toast">
+            <span class="error-icon">⚠️</span>
+            <p>{{ erro }}</p>
+          </div>
+        }
+
+        <button type="submit" class="btn-register" [disabled]="loading">
+          @if (loading) {
+            <span class="spinner"></span> Criando sua conta...
+          } @else {
+            Criar minha conta gratuita
+            <span class="btn-arrow">→</span>
+          }
+        </button>
+      </form>
+
+      <div class="form-footer">
+        <p>Já possui uma conta? <a href="#">Fazer login</a></p>
+      </div>
+
+    </div>
+  </div>
+
+</div>

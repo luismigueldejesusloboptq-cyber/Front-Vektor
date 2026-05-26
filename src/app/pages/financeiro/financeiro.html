@@ -1,0 +1,156 @@
+<div class="financeiro-page">
+
+  <div class="topbar">
+
+    <div>
+      <h1>Central Financeira</h1>
+      <p>Gerencie receitas, despesas e acompanhe sua evolução financeira.</p>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <button class="add-btn" style="background-color: #6c757d;" (click)="loadMovimentacoes()">
+        🔄 Carregar Dados
+      </button>
+
+      <button class="add-btn" (click)="openModal()">
+        + Nova movimentação
+      </button>
+    </div>
+
+  </div>
+
+  <div class="cards-grid">
+
+    <div class="finance-card">
+      <span>Receitas</span>
+      <h2>R$ {{ totalReceitas }}</h2>
+    </div>
+
+    <div class="finance-card">
+      <span>Despesas</span>
+      <h2>R$ {{ totalDespesas }}</h2>
+    </div>
+
+    <div class="finance-card">
+      <span>Saldo Atual</span>
+      <h2>R$ {{ saldoAtual }}</h2>
+    </div>
+
+  </div>
+
+  <div class="history-section">
+
+    <div class="history-header">
+      <h2>Histórico Financeiro</h2>
+    </div>
+
+    @if(movimentacoes.length > 0){
+      <table class="finance-table">
+        <thead>
+          <tr>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Valor</th>
+            <th>Tipo</th>
+            <th>Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(item of movimentacoes; track item){
+            <tr>
+              <td>{{ item.descricao }}</td>
+              <td>{{ item.categoria }}</td>
+              <td>R$ {{ item.valor }}</td>
+              <td>
+                <span
+                  [class]="item.tipo === 'RECEITA' ? 'badge receita' : 'badge despesa'"
+                >
+                  {{ item.tipo }}
+                </span>
+              </td>
+              <td>{{ item.dataMovimentacao | date:'dd/MM/yyyy' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    @else {
+      <div class="empty-state">
+        <div class="empty-icon">💰</div>
+        <h3>Nenhuma movimentação encontrada</h3>
+        <p>Clique em "Carregar Dados" ou adicione sua primeira movimentação financeira.</p>
+      </div>
+    }
+
+  </div>
+
+</div>
+
+@if(showModal){
+<div class="modal-overlay">
+
+  <div class="custom-modal">
+
+    <div class="modal-header">
+      <h2>Nova movimentação</h2>
+      <button class="close-btn" (click)="closeModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="form-group">
+        <label>Título</label>
+        <input type="text" placeholder="Ex: Conta de luz" [(ngModel)]="formData.titulo">
+      </div>
+
+      <div class="form-group">
+        <label>Descrição</label>
+        <input type="text" placeholder="Descrição da movimentação" [(ngModel)]="formData.descricao">
+      </div>
+
+      <div class="form-group">
+        <label>Valor</label>
+        <input type="number" placeholder="0,00" [(ngModel)]="formData.valor">
+      </div>
+
+      <div class="form-group">
+        <label>Tipo</label>
+        <select [(ngModel)]="formData.tipo" (change)="filterCategorias()">
+          <option value="RECEITA">Receita</option>
+          <option value="DESPESA">Despesa</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Categoria</label>
+        <select [(ngModel)]="formData.categoriaId">
+          <option [ngValue]="null">Selecione uma categoria</option>
+          
+          <option [ngValue]="1">Salário</option>
+          <option [ngValue]="2">Freelance</option>
+          <option [ngValue]="3">Investimentos</option>
+          
+          <option [ngValue]="4">Alimentação</option>
+          <option [ngValue]="5">Transporte</option>
+          <option [ngValue]="6">Moradia</option>
+          <option [ngValue]="7">Internet</option>
+          <option [ngValue]="8">Lazer</option>
+          <option [ngValue]="9">Saúde</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" [(ngModel)]="formData.dataMovimentacao">
+      </div>
+
+      <button class="save-btn" (click)="createMovimentacao()">
+        Salvar movimentação
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+}

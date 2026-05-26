@@ -1,0 +1,129 @@
+/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg-primary:#060816;
+  --bg-secondary:#0f172a;
+
+  --card-bg:rgba(255,255,255,0.05);
+
+  --border-color:rgba(255,255,255,0.08);
+
+  --text-primary:#ffffff;
+  --text-secondary:#94a3b8;
+
+  --purple:#a855f7;
+  --purple-dark:#7e22ce; 
+
+  --shadow-purple:0 0 25px rgba(168,85,247,0.35);
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html,body{
+  width:100%;
+  min-height:100%;
+
+  overflow-x:hidden;
+
+  background:var(--bg-primary);
+
+  color:var(--text-primary);
+
+  font-family:'Inter', sans-serif;
+}
+
+body{
+  background:
+    radial-gradient(circle at top left,
+    rgba(168,85,247,0.18),
+    transparent 25%),
+
+    radial-gradient(circle at bottom right,
+    rgba(124,58,237,0.12),
+    transparent 25%),
+
+    var(--bg-primary);
+}
+
+h1,h2,h3,h4,h5{
+  font-family:'Space Grotesk', sans-serif;
+}
+
+.glass{
+  background:var(--card-bg);
+
+  backdrop-filter:blur(12px);
+
+  border:1px solid var(--border-color);
+
+  border-radius:20px;
+}
+
+.glow{
+  box-shadow:var(--shadow-purple);
+}
+
+.gradient-text{
+  background:linear-gradient(
+    90deg,
+    #c084fc,
+    #a855f7,
+    #7c3aed
+  );
+
+  /* -webkit-background-clip:text; */
+  -webkit-text-fill-color:transparent;
+}
+
+.section-padding{
+  padding:100px 0;
+}
+
+.btn-purple{
+  background:linear-gradient(
+    135deg,
+    #a855f7,
+    #7c3aed
+  );
+
+  border:none;
+
+  color:white;
+
+  padding:14px 28px;
+
+  border-radius:14px;
+
+  font-weight:600;
+
+  transition:0.3s;
+}
+
+.btn-purple:hover{
+  transform:translateY(-3px);
+
+  box-shadow:var(--shadow-purple);
+}
+
+.card-modern{
+  background:var(--card-bg);
+
+  border:1px solid var(--border-color);
+
+  border-radius:24px;
+
+  backdrop-filter:blur(10px);
+
+  transition:0.3s;
+}
+
+.card-modern:hover{
+  transform:translateY(-5px);
+
+  border-color:rgba(168,85,247,0.3);
+}
