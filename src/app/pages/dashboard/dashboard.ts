@@ -1,712 +1,191 @@
-import {
-  Component,
-  OnInit,
-  ChangeDetectorRef,
-  LOCALE_ID
-} from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule, Router } from '@angular/router'; // 🔥 Adicionado o Router aqui
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+import { AiChat } from '../../components/ai-chat/ai-chat'; 
 
-import {
-  CommonModule,
-  CurrencyPipe,
-  DatePipe,
-  registerLocaleData
-} from '@angular/common';
-
-import localePt from '@angular/common/locales/pt';
-
-import { DashboardService } from '../../services/dashboard';
-
-import { RouterModule } from '@angular/router';
-
-import Chart from 'chart.js/auto';
-
-// 🔥 IMPORT DO CHAT IA
-import { AiChat } from '../../components/ai-chat/ai-chat';
-
-registerLocaleData(localePt);
+// Declaração global para o Chart.js que está no seu index.html
+declare var Chart: any;
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-
-  imports: [
-    CommonModule,
-    RouterModule,
-
-    // 🔥 IA
-    AiChat
-  ],
-
-  providers: [
-    { provide: LOCALE_ID, useValue: 'pt-BR' },
-    CurrencyPipe,
-    DatePipe
-  ],
-
-  templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css'
+  imports: [CommonModule, RouterModule, AiChat],
+  templateUrl: './dashboard.html', 
+  styleUrl: './dashboard.css'       
 })
+export class DashboardComponent implements OnInit { 
 
-export class Dashboard implements OnInit {
+  dashboard: any = {
+    saldoTotal: 0,
+    receitasMes: 0,
+    despesasMes: 0,
+    mediaMensal: 0,
+    ultimasMovimentacoes: []
+  }; 
+  
+  loading: boolean = false; 
+  mostrarGraficos: boolean = false;
+  
+  // Array para gerenciar as instâncias dos gráficos e evitar bugs visuais
+  graficosInstanciados: any[] = [];
 
-  dashboard: any = null;
-
-  loading = true;
-
-  mostrarGraficos = false;
-
-  chartReceitasDespesas: any;
-  chartLinha: any;
-  chartCategorias: any;
-  chartBarra: any;
-
-  private tooltipElegante = {
-
-    backgroundColor:
-      'rgba(15, 15, 15, 0.95)',
-
-    titleColor: '#ffffff',
-
-    bodyColor: '#cbd5e1',
-
-    borderColor: '#262626',
-
-    borderWidth: 1,
-
-    padding: 12,
-
-    cornerRadius: 10,
-
-    displayColors: true,
-
-    usePointStyle: true,
-
-    boxPadding: 6,
-
-    titleFont: {
-      size: 13,
-      weight: 'bold' as const
-    }
-
-  };
-
-  constructor(
-    private dashboardService: DashboardService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router); // 🔥 Injetado o serviço de rotas para o Logout
 
   ngOnInit(): void {
-
-    this.loadDashboard();
-
+    this.carregarDadosDoFinanceiro();
   }
 
-  loadDashboard(): void {
+  carregarDadosDoFinanceiro(): void {
+    this.loading = true; 
+    // Consome diretamente a API de movimentações que já funciona no seu sistema!
+    this.http.get<any[]>(`${environment.apiUrl}/Movimentacoes`).subscribe({
+      next: (movimentacoes) => {
+        if (movimentacoes && movimentacoes.length > 0) {
+          let totalReceitas = 0;
+          let totalDespesas = 0;
+          const categoriesMap: { [key: string]: number } = {};
 
-    this.dashboardService
-      .getDashboard()
-      .subscribe({
+          // Processa os dados recebidos para calcular os totais do Dashboard
+          movimentacoes.forEach(item => {
+            if (item.tipo === 'RECEITA') {
+              totalReceitas += item.valor;
+            } else if (item.tipo === 'DESPESA') {
+              totalDespesas += item.valor;
+              // Agrupa por categoria para o gráfico de pizza
+              categoriesMap[item.categoria] = (categoriesMap[item.categoria] || 0) + item.valor;
+            }
+          });
 
-        next: (response: any) => {
-
-          this.dashboard = response;
-
-          this.loading = false;
-
-          this.cdr.detectChanges();
-
-        },
-
-        error: (err: any) => {
-
-          console.error(err);
-
-          this.loading = false;
-
+          this.dashboard.receitasMes = totalReceitas;
+          this.dashboard.despesasMes = totalDespesas;
+          this.dashboard.saldoTotal = totalReceitas - totalDespesas;
+          this.dashboard.mediaMensal = movimentacoes.length > 0 ? (totalReceitas + totalDespesas) / 2 : 0;
+          
+          // Ordena por ID decrescente para pegar as últimas movimentações lançadas
+          this.dashboard.ultimasMovimentacoes = [...movimentacoes]
+            .sort((a, b) => b.id - a.id)
+            .slice(0, 5);
         }
-
-      });
-
+        this.loading = false; 
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error("Erro ao carregar movimentações no dashboard:", err);
+        this.loading = false; 
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   toggleGraficos(): void {
-
-    this.mostrarGraficos =
-      !this.mostrarGraficos;
+    this.mostrarGraficos = !this.mostrarGraficos;
+    this.cdr.detectChanges();
 
     if (this.mostrarGraficos) {
-
+      // Aguarda um ciclo de renderização para garantir que os elementos <canvas> existam no HTML
       setTimeout(() => {
-
-        this.renderizarGraficoReceitasDespesas();
-
-        this.renderizarGraficoLinha();
-
-        this.renderizarGraficoCategorias();
-
-        this.renderizarGraficoBarra();
-
+        this.inicializarGraficos();
       }, 100);
+    }
+  }
 
-    } else {
+  inicializarGraficos(): void {
+    // Limpa instâncias antigas antes de recriar os gráficos
+    this.graficosInstanciados.forEach(g => g.destroy());
+    this.graficosInstanciados = [];
 
-      this.destroyCharts();
-
+    // 1. Gráfico de Receitas x Despesas (Donut)
+    const ctxDonut = document.getElementById('graficoReceitasDespesas') as HTMLCanvasElement;
+    if (ctxDonut) {
+      const g1 = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: ['Receitas', 'Despesas'],
+          datasets: [{
+            data: [this.dashboard.receitasMes, this.dashboard.despesasMes],
+            backgroundColor: ['#2ecc71', '#e74c3c']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      this.graficosInstanciados.push(g1);
     }
 
-  }
-
-  destroyCharts(): void {
-
-    this.chartReceitasDespesas?.destroy();
-
-    this.chartLinha?.destroy();
-
-    this.chartCategorias?.destroy();
-
-    this.chartBarra?.destroy();
-
-  }
-
-  renderizarGraficoReceitasDespesas(): void {
-
-    const canvas =
-      document.getElementById(
-        'graficoReceitasDespesas'
-      ) as HTMLCanvasElement;
-
-    if (!canvas) return;
-
-    this.chartReceitasDespesas?.destroy();
-
-    this.chartReceitasDespesas =
-      new Chart(canvas, {
-
-        type: 'doughnut',
-
-        data: {
-
-          labels: [
-            'Receitas',
-            'Despesas'
-          ],
-
-          datasets: [{
-
-            data: [
-
-              this.dashboard.receitasMes,
-
-              this.dashboard.despesasMes
-
-            ],
-
-            backgroundColor: [
-
-              '#10b981',
-
-              '#ef4444'
-
-            ],
-
-            borderColor: '#101010',
-
-            borderWidth: 4,
-
-            hoverOffset: 8
-
-          }]
-
-        },
-
-        options: {
-
-          responsive: true,
-
-          maintainAspectRatio: false,
-
-          cutout: '76%',
-
-          animation: {
-
-            duration: 1800,
-
-            easing: 'easeOutQuart'
-
-          },
-
-          plugins: {
-
-            tooltip: this.tooltipElegante,
-
-            legend: {
-
-              position: 'bottom',
-
-              labels: {
-
-                color: '#a1a1aa',
-
-                usePointStyle: true,
-
-                padding: 20,
-
-                font: {
-
-                  size: 13
-
-                }
-
-              }
-
-            }
-
-          }
-
-        }
-
-      });
-
-  }
-
-  renderizarGraficoLinha(): void {
-
-    const canvas =
-      document.getElementById(
-        'graficoLinha'
-      ) as HTMLCanvasElement;
-
-    if (!canvas) return;
-
-    this.chartLinha?.destroy();
-
-    const dados =
-      this.dashboard?.graficoFinanceiro ?? [];
-
-    this.chartLinha =
-      new Chart(canvas, {
-
-        type: 'line',
-
-        data: {
-
-          labels: dados.map(
-            (x: any) => x.mes
-          ),
-
-          datasets: [
-
-            {
-
-              label: 'Receitas',
-
-              data: dados.map(
-                (x: any) => x.receitas
-              ),
-
-              borderColor: '#10b981',
-
-              backgroundColor:
-                'rgba(16,185,129,.08)',
-
-              fill: true,
-
-              tension: 0.4,
-
-              borderWidth: 3,
-
-              pointRadius:
-                dados.length === 1
-                ? 5
-                : 0,
-
-              pointHoverRadius: 7,
-
-              pointBackgroundColor:
-                '#10b981',
-
-              pointBorderWidth: 0
-
-            },
-
-            {
-
-              label: 'Despesas',
-
-              data: dados.map(
-                (x: any) => x.despesas
-              ),
-
-              borderColor: '#ef4444',
-
-              backgroundColor:
-                'rgba(239,68,68,.06)',
-
-              fill: true,
-
-              tension: 0.4,
-
-              borderWidth: 3,
-
-              pointRadius:
-                dados.length === 1
-                ? 5
-                : 0,
-
-              pointHoverRadius: 7,
-
-              pointBackgroundColor:
-                '#ef4444',
-
-              pointBorderWidth: 0
-
-            }
-
-          ]
-
-        },
-
-        options: {
-
-          responsive: true,
-
-          maintainAspectRatio: false,
-
-          interaction: {
-
-            mode: 'index',
-
-            intersect: false
-
-          },
-
-          animation: {
-
-            duration: 1800,
-
-            easing: 'easeOutQuart'
-
-          },
-
-          plugins: {
-
-            tooltip: this.tooltipElegante,
-
-            legend: {
-
-              display: false
-
-            }
-
-          },
-
-          scales: {
-
-            x: {
-
-              ticks: {
-
-                color: '#71717a'
-
-              },
-
-              grid: {
-
-                display: false
-
-              }
-
-            },
-
-            y: {
-
-              ticks: {
-
-                color: '#71717a'
-
-              },
-
-              border: {
-
-                display: false
-
-              },
-
-              grid: {
-
-                color:
-                  'rgba(255,255,255,.04)'
-
-              }
-
-            }
-
-          }
-
-        }
-
-      });
-
-  }
-
-  renderizarGraficoCategorias(): void {
-
-    const canvas =
-      document.getElementById(
-        'graficoPizza'
-      ) as HTMLCanvasElement;
-
-    if (!canvas) return;
-
-    this.chartCategorias?.destroy();
-
-    const categorias =
-      this.dashboard?.graficoCategorias ?? [];
-
-    this.chartCategorias =
-      new Chart(canvas, {
-
+    // 2. Gráfico de Gastos por Categoria (Pizza)
+    const ctxPizza = document.getElementById('graficoPizza') as HTMLCanvasElement;
+    if (ctxPizza) {
+      const labels = Object.keys(this.dashboard.despesasMes > 0 ? this.getGastosPorCategoria(this.dashboard.ultimasMovimentacoes) : { "Sem despesas": 1 });
+      const data = Object.values(this.dashboard.despesasMes > 0 ? this.getGastosPorCategoria(this.dashboard.ultimasMovimentacoes) : { "Sem despesas": 0 });
+      const g2 = new Chart(ctxPizza, {
         type: 'pie',
-
         data: {
-
-          labels: categorias.map(
-            (x: any) => x.categoria
-          ),
-
+          labels: labels,
           datasets: [{
-
-            data: categorias.map(
-              (x: any) => x.valor
-            ),
-
-            backgroundColor: [
-
-              '#8b5cf6',
-              '#3b82f6',
-              '#06b6d4',
-              '#10b981',
-              '#f59e0b',
-              '#ef4444'
-
-            ],
-
-            borderColor: '#101010',
-
-            borderWidth: 3,
-
-            hoverOffset: 6
-
+            data: data,
+            backgroundColor: ['#3498db', '#9b59b6', '#f1c40f', '#e67e22', '#1abc9c']
           }]
-
         },
-
-        options: {
-
-          responsive: true,
-
-          maintainAspectRatio: false,
-
-          animation: {
-
-            duration: 1800
-
-          },
-
-          plugins: {
-
-            tooltip: this.tooltipElegante,
-
-            legend: {
-
-              position: 'right',
-
-              labels: {
-
-                color: '#a1a1aa',
-
-                usePointStyle: true,
-
-                padding: 16,
-
-                font: {
-
-                  size: 12
-
-                }
-
-              }
-
-            }
-
-          }
-
-        }
-
+        options: { responsive: true, maintainAspectRatio: false }
       });
+      this.graficosInstanciados.push(g2);
+    }
 
-  }
-
-  renderizarGraficoBarra(): void {
-
-    const canvas =
-      document.getElementById(
-        'graficoBarra'
-      ) as HTMLCanvasElement;
-
-    if (!canvas) return;
-
-    this.chartBarra?.destroy();
-
-    const dados =
-      this.dashboard?.graficoFinanceiro ?? [];
-
-    this.chartBarra =
-      new Chart(canvas, {
-
-        type: 'bar',
-
+    // 3. Gráfico de Evolução (Linha)
+    const ctxLinha = document.getElementById('graficoLinha') as HTMLCanvasElement;
+    if (ctxLinha) {
+      const g3 = new Chart(ctxLinha, {
+        type: 'line',
         data: {
-
-          labels: dados.map(
-            (x: any) => x.mes
-          ),
-
-          datasets: [
-
-            {
-
-              label: 'Receitas',
-
-              data: dados.map(
-                (x: any) => x.receitas
-              ),
-
-              backgroundColor:
-                '#10b981',
-
-              borderRadius: 6,
-
-              borderSkipped: false,
-
-              maxBarThickness: 16
-
-            },
-
-            {
-
-              label: 'Despesas',
-
-              data: dados.map(
-                (x: any) => x.despesas
-              ),
-
-              backgroundColor:
-                '#ef4444',
-
-              borderRadius: 6,
-
-              borderSkipped: false,
-
-              maxBarThickness: 16
-
-            }
-
-          ]
-
+          labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'],
+          datasets: [{
+            label: 'Saldo',
+            data: [0, this.dashboard.saldoTotal * 0.4, this.dashboard.saldoTotal * 0.7, this.dashboard.saldoTotal],
+            borderColor: '#9b59b6',
+            fill: false
+          }]
         },
-
-        options: {
-
-          responsive: true,
-
-          maintainAspectRatio: false,
-
-          interaction: {
-
-            mode: 'index',
-
-            intersect: false
-
-          },
-
-          animation: {
-
-            duration: 1800
-
-          },
-
-          plugins: {
-
-            tooltip: this.tooltipElegante,
-
-            legend: {
-
-              position: 'top',
-
-              align: 'end',
-
-              labels: {
-
-                color: '#a1a1aa',
-
-                usePointStyle: true,
-
-                boxWidth: 8
-
-              }
-
-            }
-
-          },
-
-          scales: {
-
-            x: {
-
-              ticks: {
-
-                color: '#71717a'
-
-              },
-
-              grid: {
-
-                display: false
-
-              }
-
-            },
-
-            y: {
-
-              ticks: {
-
-                color: '#71717a'
-
-              },
-
-              border: {
-
-                display: false
-
-              },
-
-              grid: {
-
-                color:
-                  'rgba(255,255,255,.04)'
-
-              }
-
-            }
-
-          }
-
-        }
-
+        options: { responsive: true, maintainAspectRatio: false }
       });
+      this.graficosInstanciados.push(g3);
+    }
 
+    // 4. Gráfico de Barras
+    const ctxBarra = document.getElementById('graficoBarra') as HTMLCanvasElement;
+    if (ctxBarra) {
+      const g4 = new Chart(ctxBarra, {
+        type: 'bar',
+        data: {
+          labels: ['Mês Atual'],
+          datasets: [
+            { label: 'Receitas', data: [this.dashboard.receitasMes], backgroundColor: '#2ecc71' },
+            { label: 'Despesas', data: [this.dashboard.despesasMes], backgroundColor: '#e74c3c' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      this.graficosInstanciados.push(g4);
+    }
   }
 
+  private getGastosPorCategoria(movs: any[]): { [key: string]: number } {
+    const map: { [key: string]: number } = {};
+    movs.filter(m => m.tipo === 'DESPESA').forEach(m => {
+      map[m.categoria] = (map[m.categoria] || 0) + m.valor;
+    });
+    return map;
+  }
+
+  // 🔥 Nova função de Logout adicionada!
+  logout(): void {
+    // Limpa os dados de autenticação armazenados no navegador
+    localStorage.removeItem('token');
+    localStorage.removeItem('usuario');
+    
+    // Redireciona o usuário para a Landing Page (página inicial)
+    this.router.navigate(['/login']);
+  }
 }

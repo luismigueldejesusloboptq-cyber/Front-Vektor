@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router'; 
 import { MovimentacoesService } from '../../services/movimentacoes';
 import { CategoriaService } from '../../services/categoria';
 
@@ -9,7 +10,8 @@ import { CategoriaService } from '../../services/categoria';
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule
+    FormsModule,
+    RouterModule 
   ],
   templateUrl: './financeiro.html',
   styleUrl: './financeiro.css'
@@ -41,11 +43,12 @@ export class Financeiro implements OnInit {
   constructor(
     private movimentacoesService: MovimentacoesService,
     private categoriaService: CategoriaService,
-    private cdr: ChangeDetectorRef // 🔥 Ferramenta que força a tela a atualizar
+    private cdr: ChangeDetectorRef 
   ) {}
 
   ngOnInit(): void {
     this.loadCategorias();
+    this.loadMovimentacoes(); // Carrega automaticamente ao entrar na tela
   }
 
   loadMovimentacoes(): void {
@@ -55,8 +58,6 @@ export class Financeiro implements OnInit {
         next: (response: any) => {
           this.movimentacoes = response || [];
           this.calcularResumo();
-          
-          // 🔥 Cutucão no Angular: "Atualize o HTML agora mesmo com um clique só!"
           this.cdr.detectChanges(); 
         },
         error: (err: any) => {
@@ -131,7 +132,7 @@ export class Financeiro implements OnInit {
       tipo: this.formData.tipo.toUpperCase(),
       categoriaId: Number(this.formData.categoriaId),
       dataMovimentacao: this.formData.dataMovimentacao,
-      usuarioId: 1
+      usuarioId: 1 // Sincronizado com o Dashboard
     };
 
     this.movimentacoesService

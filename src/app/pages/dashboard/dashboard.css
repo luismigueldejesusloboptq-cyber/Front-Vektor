@@ -368,3 +368,105 @@
     min-height: 300px;
   }
 }
+
+/* Estilo base do botão de Sair */
+.logout-btn {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  /* 🔥 Define que qualquer mudança de estilo levará 0.2 segundos de forma suave */
+  transition: transform 0.2s ease-in-out, background-color 0.2s ease-in-out;
+}
+
+/* Tamanho do ícone de sair */
+.logout-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+
+
+/* Container de Insights Premium */
+.insights-card-premium {
+  background: #111214;
+}
+
+.insight-item-premium {
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 4px solid #fff;
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 16px;
+  transition: all 0.2s ease-in-out;
+}
+
+.insight-item-premium:hover {
+  transform: translateX(4px);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Cabeçalho do Item */
+.insight-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.insight-badge {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #a0a0a5;
+}
+
+.insight-body p {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Status: Positivo (Verde) */
+.status-positive {
+  border-color: #2ecc71;
+  background: linear-gradient(90deg, rgba(46, 204, 113, 0.05) 0%, rgba(0,0,0,0) 100%);
+}
+.status-positive .insight-badge {
+  color: #2ecc71;
+  background: rgba(46, 204, 113, 0.1);
+}
+
+/* Status: Negativo (Vermelho) */
+.status-negative {
+  border-color: #e74c3c;
+  background: linear-gradient(90deg, rgba(231, 76, 60, 0.05) 0%, rgba(0,0,0,0) 100%);
+}
+.status-negative .insight-badge {
+  color: #e74c3c;
+  background: rgba(231, 76, 60, 0.1);
+}
+
+/* Status: Neutro ou Informativo */
+.status-neutral {
+  border-color: #3498db;
+}
+
+/* Status: IA (Roxo/Gradiente) */
+.status-ai {
+  border-color: #a855f7;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.04) 0%, rgba(0,0,0,0) 100%);
+}

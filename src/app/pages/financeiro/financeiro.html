@@ -1,26 +1,27 @@
 <div class="financeiro-page">
 
   <div class="topbar">
-
     <div>
       <h1>Central Financeira</h1>
       <p>Gerencie receitas, despesas e acompanhe sua evolução financeira.</p>
     </div>
 
-    <div style="display: flex; gap: 10px;">
-      <button class="add-btn" style="background-color: #6c757d;" (click)="loadMovimentacoes()">
-        🔄 Carregar Dados
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <button class="add-btn btn-roxo-outline" routerLink="/dashboard">
+         Ver Dashboard
+      </button>
+
+      <button class="add-btn btn-roxo-outline" (click)="loadMovimentacoes()">
+         Carregar Dados
       </button>
 
       <button class="add-btn" (click)="openModal()">
         + Nova movimentação
       </button>
     </div>
-
   </div>
 
   <div class="cards-grid">
-
     <div class="finance-card">
       <span>Receitas</span>
       <h2>R$ {{ totalReceitas }}</h2>
@@ -35,11 +36,9 @@
       <span>Saldo Atual</span>
       <h2>R$ {{ saldoAtual }}</h2>
     </div>
-
   </div>
 
   <div class="history-section">
-
     <div class="history-header">
       <h2>Histórico Financeiro</h2>
     </div>
@@ -62,9 +61,7 @@
               <td>{{ item.categoria }}</td>
               <td>R$ {{ item.valor }}</td>
               <td>
-                <span
-                  [class]="item.tipo === 'RECEITA' ? 'badge receita' : 'badge despesa'"
-                >
+                <span [class]="item.tipo === 'RECEITA' ? 'badge receita' : 'badge despesa'">
                   {{ item.tipo }}
                 </span>
               </td>
@@ -81,23 +78,19 @@
         <p>Clique em "Carregar Dados" ou adicione sua primeira movimentação financeira.</p>
       </div>
     }
-
   </div>
 
 </div>
 
 @if(showModal){
 <div class="modal-overlay">
-
   <div class="custom-modal">
-
     <div class="modal-header">
       <h2>Nova movimentação</h2>
       <button class="close-btn" (click)="closeModal()">✕</button>
     </div>
 
     <div class="modal-body">
-
       <div class="form-group">
         <label>Título</label>
         <input type="text" placeholder="Ex: Conta de luz" [(ngModel)]="formData.titulo">
@@ -125,11 +118,9 @@
         <label>Categoria</label>
         <select [(ngModel)]="formData.categoriaId">
           <option [ngValue]="null">Selecione uma categoria</option>
-          
           <option [ngValue]="1">Salário</option>
           <option [ngValue]="2">Freelance</option>
           <option [ngValue]="3">Investimentos</option>
-          
           <option [ngValue]="4">Alimentação</option>
           <option [ngValue]="5">Transporte</option>
           <option [ngValue]="6">Moradia</option>
@@ -147,10 +138,7 @@
       <button class="save-btn" (click)="createMovimentacao()">
         Salvar movimentação
       </button>
-
     </div>
-
   </div>
-
 </div>
 }

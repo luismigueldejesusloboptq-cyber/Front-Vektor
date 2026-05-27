@@ -50,11 +50,18 @@
         <p>Acesse sua conta para gerenciar seu patrimônio.</p>
       </div>
 
-      <form class="auth-form">
+      <form class="auth-form" (ngSubmit)="onLogin()">
+        
         <div class="input-group">
           <label for="email">E-mail</label>
           <div class="input-wrapper">
-            <input type="email" id="email" placeholder="exemplo@vektor.com" required>
+            <input 
+              type="email" 
+              id="email" 
+              name="email"
+              [(ngModel)]="email"
+              placeholder="exemplo@vektor.com" 
+              required>
           </div>
         </div>
 
@@ -64,7 +71,13 @@
             <a href="#" class="forgot-link">Esqueceu a senha?</a>
           </div>
           <div class="input-wrapper">
-            <input type="password" id="password" placeholder="••••••••" required>
+            <input 
+              type="password" 
+              id="password" 
+              name="senha"
+              [(ngModel)]="senha"
+              placeholder="••••••••" 
+              required>
           </div>
         </div>
 
@@ -76,11 +89,17 @@
           </label>
         </div>
 
-        <button type="submit" class="btn-login">
-          Entrar na plataforma
+        <button type="submit" class="btn-login" [disabled]="loading">
+          {{ loading ? 'Carregando...' : 'Entrar na plataforma' }}
           <span class="btn-arrow">→</span>
         </button>
       </form>
+
+      @if (erro) {
+        <div class="error-message" style="color: #ff4a4a; margin-top: 15px; text-align: center; font-size: 14px;">
+          {{ erro }}
+        </div>
+      }
 
       <div class="form-footer">
         <p>Não tem uma conta? <a href="#">Criar conta gratuitamente</a></p>
